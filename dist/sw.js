@@ -4,20 +4,20 @@
  * - CACHE_VER 由 build.js 在构建时注入，版本变化即自动清理旧缓存。
  * - 网络优先、失败回退缓存：在线时永远拿最新，离线时也能打开。
  */
-const CACHE_VER = 'mxef3f1i';
+const CACHE_VER = 'mxef4oqi';
 const CACHE_NAME = 'pw-v1-' + CACHE_VER;
 
 // 构建时注入的完整静态资源清单（带版本号）
 const PRECACHE = [
   "./",
   "index.html",
-  "app.js?v=mxef3f1i",
-  "styles.css?v=mxef3f1i",
-  "book-logo.svg?v=mxef3f1i",
-  "manifest.webmanifest?v=mxef3f1i",
-  "icon-192.png?v=mxef3f1i",
-  "icon-512.png?v=mxef3f1i",
-  "apple-touch-icon.png?v=mxef3f1i"
+  "app.js?v=mxef4oqi",
+  "styles.css?v=mxef4oqi",
+  "book-logo.svg?v=mxef4oqi",
+  "manifest.webmanifest?v=mxef4oqi",
+  "icon-192.png?v=mxef4oqi",
+  "icon-512.png?v=mxef4oqi",
+  "apple-touch-icon.png?v=mxef4oqi"
 ];
 
 self.addEventListener('install', e => {
