@@ -415,3 +415,11 @@ const App = {
 };
 
 document.addEventListener('DOMContentLoaded', App.init);
+
+/* 注册 Service Worker：使工作台可安装到手机主屏幕、支持离线打开。
+   仅安全上下文（HTTPS / localhost）可用；失败静默，不影响主功能。 */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].indexOf(location.hostname) >= 0)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}

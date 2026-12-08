@@ -95,24 +95,45 @@ const CSP = [
 
   fs.writeFileSync(path.join(OUT, 'app.js'), code, 'utf8');
 
-  /* 3. 复制样式与静态资源 */
-  fs.copyFileSync(path.join(SRC, 'styles.css'), path.join(OUT, 'styles.css'));
-  if (fs.existsSync(path.join(SRC, 'book-logo.svg'))) {
-    fs.copyFileSync(path.join(SRC, 'book-logo.svg'), path.join(OUT, 'book-logo.svg'));
-  }
-
-  /* 4. 生成 index.html：单个脚本 + CSP + 资源版本号（防缓存） */
   // 版本号取本次构建时间戳。浏览器看到 URL 里的 ?v= 变化就会重新下载，
   // 避免 GitHub Pages 的 max-age=600 缓存导致「改了不生效」。
   const VER = Date.now().toString(36);
+
+  /* 3. 复制样式与静态资源（含 PWA 图标 / manifest） */
+  const ASSETS = ['styles.css', 'book-logo.svg', 'manifest.webmanifest',
+                  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+  ASSETS.forEach(f => {
+    const p = path.join(SRC, f);
+    if (fs.existsSync(p)) fs.copyFileSync(p, path.join(OUT, f));
+  });
+
+  /* 4. 生成 index.html：单个脚本 + CSP + 资源版本号（防缓存） */
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   html = html.replace(/<script src="js\/[^"]+"><\/script>\s*/g, '');
   html = html.replace(/(href=")styles\.css(")/, `$1styles.css?v=${VER}$2`);
   // 全局替换：页脚与侧边栏品牌块各有一处 logo 引用
   html = html.replace(/(src=")book-logo\.svg(")/g, `$1book-logo.svg?v=${VER}$2`);
+  // PWA 图标与 manifest 也带版本号，避免改动后缓存不刷新
+  html = html.replace(/(href=")manifest\.webmanifest(")/, `$1manifest.webmanifest?v=${VER}$2`);
+  html = html.replace(/(href="|src=")(icon-192\.png|icon-512\.png|apple-touch-icon\.png)(")/g,
+                      `$1$2?v=${VER}$3`);
   html = html.replace('</head>', `  <meta http-equiv="Content-Security-Policy" content="${CSP}">\n</head>`);
   html = html.replace('</body>', `  <script src="app.js?v=${VER}"></script>\n</body>`);
   fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
+
+  /* 5. 生成 Service Worker：注入版本号与预缓存清单 */
+  const swSrc = path.join(SRC, 'sw.js');
+  if (fs.existsSync(swSrc)) {
+    const PRECACHE = [
+      './', 'index.html',
+      `app.js?v=${VER}`, `styles.css?v=${VER}`, `book-logo.svg?v=${VER}`,
+      `manifest.webmanifest?v=${VER}`, `icon-192.png?v=${VER}`,
+      `icon-512.png?v=${VER}`, `apple-touch-icon.png?v=${VER}`
+    ];
+    let sw = fs.readFileSync(swSrc, 'utf8');
+    sw = sw.replace('__VER__', VER).replace('__PRECACHE__', JSON.stringify(PRECACHE, null, 2));
+    fs.writeFileSync(path.join(OUT, 'sw.js'), sw, 'utf8');
+  }
 
   console.log('构建完成 → dist/');
   console.log(`  脚本  ${(raw / 1024).toFixed(1)} KB → ${(min / 1024).toFixed(1)} KB（压缩 ${Math.round((1 - min / raw) * 100)}%）`);
