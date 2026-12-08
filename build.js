@@ -108,7 +108,8 @@ const CSP = [
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   html = html.replace(/<script src="js\/[^"]+"><\/script>\s*/g, '');
   html = html.replace(/(href=")styles\.css(")/, `$1styles.css?v=${VER}$2`);
-  html = html.replace(/(src=")book-logo\.svg(")/, `$1book-logo.svg?v=${VER}$2`);
+  // 全局替换：页脚与侧边栏品牌块各有一处 logo 引用
+  html = html.replace(/(src=")book-logo\.svg(")/g, `$1book-logo.svg?v=${VER}$2`);
   html = html.replace('</head>', `  <meta http-equiv="Content-Security-Policy" content="${CSP}">\n</head>`);
   html = html.replace('</body>', `  <script src="app.js?v=${VER}"></script>\n</body>`);
   fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
