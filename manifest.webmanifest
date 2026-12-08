@@ -1,0 +1,17 @@
+{
+  "name": "个人工作台",
+  "short_name": "工作台",
+  "description": "待办 / 周计划 / 项目 / 看板 / 日历 / 统计 / 目标 / 速记。数据只存本机，本地加密，零上传。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f5f8",
+  "theme_color": "#4f46e5",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
