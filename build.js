@@ -95,8 +95,11 @@ const CSP = [
 
   fs.writeFileSync(path.join(OUT, 'app.js'), code, 'utf8');
 
-  /* 3. 复制样式 */
+  /* 3. 复制样式与静态资源 */
   fs.copyFileSync(path.join(SRC, 'styles.css'), path.join(OUT, 'styles.css'));
+  if (fs.existsSync(path.join(SRC, 'book-logo.svg'))) {
+    fs.copyFileSync(path.join(SRC, 'book-logo.svg'), path.join(OUT, 'book-logo.svg'));
+  }
 
   /* 4. 生成 index.html：单个脚本 + CSP + 资源版本号（防缓存） */
   // 版本号取本次构建时间戳。浏览器看到 URL 里的 ?v= 变化就会重新下载，
@@ -105,6 +108,7 @@ const CSP = [
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   html = html.replace(/<script src="js\/[^"]+"><\/script>\s*/g, '');
   html = html.replace(/(href=")styles\.css(")/, `$1styles.css?v=${VER}$2`);
+  html = html.replace(/(src=")book-logo\.svg(")/, `$1book-logo.svg?v=${VER}$2`);
   html = html.replace('</head>', `  <meta http-equiv="Content-Security-Policy" content="${CSP}">\n</head>`);
   html = html.replace('</body>', `  <script src="app.js?v=${VER}"></script>\n</body>`);
   fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
